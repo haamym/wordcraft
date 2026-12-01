@@ -38,6 +38,9 @@ The UI icons are SVG files in `crates/ui-egui/icons/`, one row each below. Gener
 | `assets/fonts/JetBrainsMono-Regular.ttf` | The JetBrains Mono Project Authors | https://github.com/JetBrains/JetBrainsMono | OFL-1.1 (`assets/fonts/OFL-JetBrainsMono.txt`) | Open-source typeface (Latin UI/document font, carried over from DesignCraft) |
 | `assets/fonts/OFL-Inter.txt` | (licence text) | upstream project | — |  |
 | `assets/fonts/OFL-JetBrainsMono.txt` | (licence text) | upstream project | — |  |
+| `assets/fonts/NotoSansThaana-Regular.ttf` | Google LLC / The Noto Project Authors | https://github.com/notofonts/thaana | OFL-1.1 (`assets/fonts/OFL-NotoSansThaana.txt`) | Open-source typeface (Thaana, Dhivehi documents) |
+| `assets/fonts/NotoSansThaana-Bold.ttf` | Google LLC / The Noto Project Authors | https://github.com/notofonts/thaana | OFL-1.1 (`assets/fonts/OFL-NotoSansThaana.txt`) | Open-source typeface (Thaana, Dhivehi documents) |
+| `assets/fonts/OFL-NotoSansThaana.txt` | (licence text) | upstream project | — |  |
 | `assets/fonts/OFL-SourceSans3.txt` | (licence text) | upstream project | — |  |
 | `assets/fonts/OFL-SourceSerif4.txt` | (licence text) | upstream project | — |  |
 | `assets/fonts/SourceSans3-Bold.ttf` | Paul D. Hunt / Frank Grießhammer, Adobe (released as open source) | https://github.com/adobe-fonts/source-sans · https://github.com/adobe-fonts/source-serif | OFL-1.1 (`assets/fonts/OFL-SourceSans3.txt`, `OFL-SourceSerif4.txt`) | Open-source typeface (Latin UI/document font, carried over from DesignCraft) |

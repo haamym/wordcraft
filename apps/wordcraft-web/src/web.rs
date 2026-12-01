@@ -60,7 +60,11 @@ pub fn start() {
                     }
                     let ctx = cc.egui_ctx.clone();
                     // Fonts the user added on an earlier visit (#582); the app notices them arrive.
-                    font_store::load_all(ctx.clone());
+                    // PMCentro hosted build: a host page serves many users and companies on one
+                    // browser, so fonts are never kept in (or read from) the browser's storage.
+                    if app_bridge.is_none() {
+                        font_store::load_all(ctx.clone());
+                    }
 
                     // The clipboard: the browser's paste event feeds it; a late paste (a picture read
                     // asynchronously) arrives through `late_offers`. The pass clock counts frames, so a late
@@ -119,7 +123,7 @@ pub fn start() {
                     let mut session = Session::new(doc);
                     session.system_region = region;
                     let messages = Rc::new(RefCell::new(Vec::new()));
-                    let mut services = services(&host, ctx.clone(), dirty, messages.clone(), intake);
+                    let mut services = services(&host, ctx.clone(), dirty, messages.clone(), intake, app_bridge.is_some());
                     if let Some(bridge) = &app_bridge {
                         bridge.connect(&mut services, sender.clone());
                     }
@@ -127,7 +131,14 @@ pub fn start() {
                     let mut app =
                         WordApp::new(session, services).with_host(host).with_settings(settings.clone()).with_control(ControlChannel::new(requests));
                     app.autosave = false;
-                    app.tell_about_font_downloads();
+                    // PMCentro hosted build: no publisher download links, no community link, no
+                    // File › Home with templates and Recent (the host opens the document).
+                    if app_bridge.is_none() {
+                        app.tell_about_font_downloads();
+                    } else {
+                        app.ui.show_discord = false;
+                        app.ui.font_download_notice = false;
+                    }
                     // A region chosen in File › Options replaces the browser's for the first blank
                     // document too (#838).
                     if !sample && app.session.prefs.region.is_some() {
@@ -135,7 +146,7 @@ pub fn start() {
                         app.session.set_document(doc);
                     }
                     // No document to show: start on File › Home, as the desktop app does (#766).
-                    if !sample {
+                    if !sample && app_bridge.is_none() {
                         app.start_screen();
                     }
                     // The host's name for the user signs this visit's work, but isn't stored as the
@@ -291,15 +302,16 @@ fn listen_for_pasted_pictures(late: LateOffers) -> Result<(), String> {
 }
 
 /// `dirty` is the flag the `beforeunload` guard reads ([`guard_unload`]).
-fn services(host: &Host, ctx: egui::Context, dirty: Rc<Cell<bool>>, messages: Rc<RefCell<Vec<String>>>, intake: FileIntake) -> Services {
+fn services(host: &Host, ctx: egui::Context, dirty: Rc<Cell<bool>>, messages: Rc<RefCell<Vec<String>>>, intake: FileIntake, hosted: bool) -> Services {
     let font_ctx = ctx;
     let font_messages = messages;
     Services {
         print: Some(Spool::new(host.jobs_shared().clone())),
         intake: Some(intake),
         on_dirty: Some(Box::new(move |d| dirty.set(d))),
-        store_font: Some(Box::new(font_store::store)),
-        forget_font: Some(Box::new(font_store::forget)),
+        // Hosted: an added font lasts for this visit only.
+        store_font: if hosted { None } else { Some(Box::new(font_store::store)) },
+        forget_font: if hosted { None } else { Some(Box::new(font_store::forget)) },
         load_system_fonts: Some(Box::new(move || {
             load_system_fonts(font_ctx.clone(), font_messages.clone());
         })),

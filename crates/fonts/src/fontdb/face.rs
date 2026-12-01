@@ -27,6 +27,9 @@ pub(super) static BUNDLED: &[&[u8]] = &[
     include_bytes!("../../../../assets/fonts/Inter-Medium.ttf"),
     include_bytes!("../../../../assets/fonts/Inter-SemiBold.ttf"),
     include_bytes!("../../../../assets/fonts/JetBrainsMono-Regular.ttf"),
+    // Thaana (Dhivehi): PMCentro hosted build. Noto is the fallback for any Thaana font a document names.
+    include_bytes!("../../../../assets/fonts/NotoSansThaana-Regular.ttf"),
+    include_bytes!("../../../../assets/fonts/NotoSansThaana-Bold.ttf"),
 ];
 
 #[derive(Clone)]
